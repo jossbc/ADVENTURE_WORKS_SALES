@@ -1,0 +1,77 @@
+""CONSULTAS UTILIZADAS PARA LOS ETL:""
+
+----Dimensión de tiempo:----
+
+"SELECT DISTINCT OrderDate FROM Sales.SalesOrderHeader WHERE OrderDate IS NOT NULL"
+
+En la línea de comandos de ejecuta como:
+
+python main.py tiempo "SELECT DISTINCT OrderDate FROM Sales.SalesOrderHeader WHERE OrderDate IS NOT NULL"
+
+----Dimensión de territorio:----
+
+"SELECT st.TerritoryID, st.Name AS region, cr.Name AS pais FROM Sales.SalesTerritory st JOIN Person.CountryRegion cr ON st.CountryRegionCode = cr.CountryRegionCode"
+
+En la línea de comandos de ejecuta como:
+
+python main.py territorio "SELECT st.TerritoryID, st.Name AS region, cr.Name AS pais FROM Sales.SalesTerritory st JOIN Person.CountryRegion cr ON st.CountryRegionCode = cr.CountryRegionCode"
+
+----Dimensión de cliente:----
+"SELECT c.CustomerID, p.FirstName, p.LastName, a.City FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID JOIN Person.BusinessEntityAddress bea ON p.BusinessEntityID = bea.BusinessEntityID JOIN Person.Address a ON bea.AddressID = a.AddressID WHERE c.PersonID IS NOT NULL"
+
+En la línea de comandos de ejecuta como:
+
+python main.py cliente "SELECT c.CustomerID, p.FirstName, p.LastName, a.City FROM Sales.Customer c JOIN Person.Person p ON c.PersonID = p.BusinessEntityID JOIN Person.BusinessEntityAddress bea ON p.BusinessEntityID = bea.BusinessEntityID JOIN Person.Address a ON bea.AddressID = a.AddressID WHERE c.PersonID IS NOT NULL"
+
+----Dimensión de categoría:----
+"SELECT DISTINCT pc.ProductCategoryID, pc.Name AS nombre_categoria FROM Production.ProductCategory pc"
+
+En la línea de comandos de ejecuta como:
+python main.py categoria "SELECT DISTINCT pc.ProductCategoryID, pc.Name AS nombre_categoria FROM Production.ProductCategory pc"
+
+----Dimensión de subcategoria:----
+"SELECT ps.ProductSubcategoryID, ps.Name AS nombre_subcategoria, ps.ProductCategoryID FROM Production.ProductSubcategory ps"
+
+En la línea de comandos de ejecuta como:
+python main.py subcategoria "SELECT ps.ProductSubcategoryID, ps.Name AS nombre_subcategoria, ps.ProductCategoryID FROM Production.ProductSubcategory ps"
+
+
+----Dimensión de producto:----
+"SELECT p.ProductID, p.Name AS nombre_producto, p.ProductSubcategoryID FROM Production.Product p WHERE p.ProductSubcategoryID IS NOT NULL"
+
+En la línea de comandos de ejecuta como:
+python main.py producto "SELECT p.ProductID, p.Name AS nombre_producto, p.ProductSubcategoryID FROM Production.Product p WHERE p.ProductSubcategoryID IS NOT NULL"
+
+
+----TABLA DE HECHOS:----
+
+!!!Consulta de prueba (Ya que hay demasiados registros, se prueba con una cantidad especifica)!!!:
+
+SELECT TOP 1000
+    sod.SalesOrderID,
+    sod.ProductID,
+    soh.CustomerID,
+    soh.OrderDate,
+    soh.TerritoryID,
+    sod.OrderQty,
+    sod.LineTotal,
+    sod.UnitPriceDiscount
+FROM Sales.SalesOrderDetail sod
+JOIN Sales.SalesOrderHeader soh
+    ON sod.SalesOrderID = soh.SalesOrderID
+JOIN DW_ADVENTUREWORKS2025.dbo.Dim_Cliente dc
+    ON soh.CustomerID = dc.id_cliente;
+
+En consola: 
+
+python main.py hechos "SELECT TOP 1000 sod.SalesOrderID, sod.ProductID, soh.CustomerID, soh.OrderDate, soh.TerritoryID, sod.OrderQty, sod.LineTotal, sod.UnitPriceDiscount FROM Sales.SalesOrderDetail sod JOIN Sales.SalesOrderHeader soh ON sod.SalesOrderID = soh.SalesOrderID JOIN DW_ADVENTUREWORKS2025.dbo.Dim_Cliente dc ON soh.CustomerID = dc.id_cliente"
+
+
+!!!Consulta para insertar todo (ejecutar solo 1 vez porque son demasiados registros y tarda mucho)!!!:
+
+python main.py hechos "SELECT sod.SalesOrderID, sod.ProductID, soh.CustomerID, soh.OrderDate, soh.TerritoryID, sod.OrderQty, sod.LineTotal, sod.UnitPriceDiscount FROM Sales.SalesOrderDetail sod JOIN Sales.SalesOrderHeader soh ON sod.SalesOrderID = soh.SalesOrderID JOIN DW_ADVENTUREWORKS2025.dbo.Dim_Cliente dc ON soh.CustomerID = dc.id_cliente"
+
+
+
+
+
